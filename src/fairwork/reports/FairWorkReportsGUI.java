@@ -2,7 +2,10 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
  */
-package FairWorkReports;
+package fairwork.reports;
+import java.util.ArrayList;
+import javax.swing.JOptionPane;
+import javax.swing.table.DefaultTableModel;
 
 /**
  *
@@ -11,12 +14,15 @@ package FairWorkReports;
 public class FairWorkReportsGUI extends javax.swing.JFrame {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(FairWorkReportsGUI.class.getName());
-
+    private final CommunityManager manager = new CommunityManager();
+    private ArrayList<CommunityPost> displayedPosts = new ArrayList<>();
+    private boolean quizPassed = false;
     /**
      * Creates new form FairWorkReportsGUI
      */
     public FairWorkReportsGUI() {
         initComponents();
+        setupReportsScreen();
     }
 
     /**
@@ -70,11 +76,13 @@ public class FairWorkReportsGUI extends javax.swing.JFrame {
         pnlPostDetails = new javax.swing.JPanel();
         lblSelectedPost = new javax.swing.JLabel();
         lblCommentHeading = new javax.swing.JLabel();
-        scrCommentsDisplay = new javax.swing.JScrollPane();
-        txtCommentsDisplay = new javax.swing.JTextArea();
+        scrPostDisplay = new javax.swing.JScrollPane();
+        txtPostDisplay = new javax.swing.JTextArea();
         txtCommentInput = new javax.swing.JTextField();
         btnAddComment = new javax.swing.JButton();
         pnlSelectedPostBox = new javax.swing.JPanel();
+        scrCommentsDisplay1 = new javax.swing.JScrollPane();
+        txtCommentsDisplay1 = new javax.swing.JTextArea();
         lblShowCategory = new javax.swing.JLabel();
         cmbFilterCategory = new javax.swing.JComboBox<>();
         btnShowFilter = new javax.swing.JButton();
@@ -103,8 +111,10 @@ public class FairWorkReportsGUI extends javax.swing.JFrame {
         chkViolationAnon.addActionListener(this::chkViolationAnonActionPerformed);
 
         btnClearViolation.setText("Clear");
+        btnClearViolation.addActionListener(this::btnClearViolationActionPerformed);
 
         btnSubmitViolation.setText("Submit Report");
+        btnSubmitViolation.addActionListener(this::btnSubmitViolationActionPerformed);
 
         javax.swing.GroupLayout pnlReportCardLayout = new javax.swing.GroupLayout(pnlReportCard);
         pnlReportCard.setLayout(pnlReportCardLayout);
@@ -354,6 +364,11 @@ public class FairWorkReportsGUI extends javax.swing.JFrame {
                 "Type", "Categoty", "Comments", "Likes"
             }
         ));
+        tblPosts.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                tblPostsMouseClicked(evt);
+            }
+        });
         scrPostsTable.setViewportView(tblPosts);
 
         javax.swing.GroupLayout pnlPostsListLayout = new javax.swing.GroupLayout(pnlPostsList);
@@ -377,7 +392,7 @@ public class FairWorkReportsGUI extends javax.swing.JFrame {
                 .addComponent(lblPostsHeading)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(scrPostsTable, javax.swing.GroupLayout.PREFERRED_SIZE, 321, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(8, Short.MAX_VALUE))
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
 
         pnlPostDetails.setBackground(new java.awt.Color(255, 255, 255));
@@ -388,9 +403,9 @@ public class FairWorkReportsGUI extends javax.swing.JFrame {
         lblCommentHeading.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         lblCommentHeading.setText("Comment");
 
-        txtCommentsDisplay.setColumns(20);
-        txtCommentsDisplay.setRows(5);
-        scrCommentsDisplay.setViewportView(txtCommentsDisplay);
+        txtPostDisplay.setColumns(20);
+        txtPostDisplay.setRows(5);
+        scrPostDisplay.setViewportView(txtPostDisplay);
 
         txtCommentInput.addActionListener(this::txtCommentInputActionPerformed);
 
@@ -408,6 +423,10 @@ public class FairWorkReportsGUI extends javax.swing.JFrame {
             .addGap(0, 0, Short.MAX_VALUE)
         );
 
+        txtCommentsDisplay1.setColumns(20);
+        txtCommentsDisplay1.setRows(5);
+        scrCommentsDisplay1.setViewportView(txtCommentsDisplay1);
+
         javax.swing.GroupLayout pnlPostDetailsLayout = new javax.swing.GroupLayout(pnlPostDetails);
         pnlPostDetails.setLayout(pnlPostDetailsLayout);
         pnlPostDetailsLayout.setHorizontalGroup(
@@ -418,13 +437,16 @@ public class FairWorkReportsGUI extends javax.swing.JFrame {
                     .addGroup(pnlPostDetailsLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
                         .addComponent(lblSelectedPost, javax.swing.GroupLayout.PREFERRED_SIZE, 87, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addComponent(lblCommentHeading, javax.swing.GroupLayout.PREFERRED_SIZE, 62, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addComponent(scrCommentsDisplay, javax.swing.GroupLayout.DEFAULT_SIZE, 266, Short.MAX_VALUE)
-                        .addComponent(pnlSelectedPostBox, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                        .addGroup(pnlPostDetailsLayout.createSequentialGroup()
+                            .addComponent(scrPostDisplay, javax.swing.GroupLayout.PREFERRED_SIZE, 266, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                            .addComponent(pnlSelectedPostBox, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                        .addComponent(scrCommentsDisplay1))
                     .addGroup(pnlPostDetailsLayout.createSequentialGroup()
                         .addComponent(txtCommentInput, javax.swing.GroupLayout.PREFERRED_SIZE, 145, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                         .addComponent(btnAddComment)))
-                .addContainerGap(15, Short.MAX_VALUE))
+                .addContainerGap(9, Short.MAX_VALUE))
         );
         pnlPostDetailsLayout.setVerticalGroup(
             pnlPostDetailsLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -432,11 +454,13 @@ public class FairWorkReportsGUI extends javax.swing.JFrame {
                 .addGap(16, 16, 16)
                 .addComponent(lblSelectedPost)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(pnlSelectedPostBox, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addGroup(pnlPostDetailsLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(pnlSelectedPostBox, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(scrPostDisplay))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(lblCommentHeading)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(scrCommentsDisplay, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(scrCommentsDisplay1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addGroup(pnlPostDetailsLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(txtCommentInput, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
@@ -449,6 +473,7 @@ public class FairWorkReportsGUI extends javax.swing.JFrame {
         cmbFilterCategory.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
 
         btnShowFilter.setText("Show");
+        btnShowFilter.addActionListener(this::btnShowFilterActionPerformed);
 
         javax.swing.GroupLayout pnlBrowsePostsTabLayout = new javax.swing.GroupLayout(pnlBrowsePostsTab);
         pnlBrowsePostsTab.setLayout(pnlBrowsePostsTabLayout);
@@ -515,25 +540,96 @@ public class FairWorkReportsGUI extends javax.swing.JFrame {
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
+    private void setupReportsScreen() {
+        String[] categories = {"Wages & Pay", "Working Hours", "Safety", "Discrimination", "Other"};
+        cmbViolationCategory.setModel(new javax.swing.DefaultComboBoxModel<>(categories));
+        cmbSolutionCategory.setModel(new javax.swing.DefaultComboBoxModel<>(categories));
+
+        String[] filterCategories = {"All", "Wages & Pay", "Working Hours", "Safety", "Discrimination", "Other"};
+        cmbFilterCategory.setModel(new javax.swing.DefaultComboBoxModel<>(filterCategories));
+
+        tblPosts.setDefaultEditor(Object.class, null); // table cells cannot be edited directly
+        btnSubmitSolution.setEnabled(false);
+        refreshPostsTable(manager.getAllPosts());
+    }
+
+    private void refreshPostsTable(ArrayList<CommunityPost> postsToShow) {
+        displayedPosts = postsToShow;
+        DefaultTableModel model = (DefaultTableModel) tblPosts.getModel();
+        model.setRowCount(0);
+
+        for (CommunityPost post : displayedPosts) {
+            model.addRow(new Object[]{
+                post.getPostType(),
+                post.getCategory(),
+                post.getComments().size(),
+                post.getLikes()
+            });
+        }
+        txtPostDisplay.setText("");
+        txtCommentsDisplay1.setText("");
+    }
+    
     private void chkViolationAnonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_chkViolationAnonActionPerformed
         // TODO add your handling code here:
     }//GEN-LAST:event_chkViolationAnonActionPerformed
 
     private void btnBackToHomeActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBackToHomeActionPerformed
-        new fairwork.LandingGUI().setVisible(true);
         this.dispose();        
     }//GEN-LAST:event_btnBackToHomeActionPerformed
 
     private void btnTakeQuizActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnTakeQuizActionPerformed
-        // TODO add your handling code here:
+        String answer1 = JOptionPane.showInputDialog(this,
+                "Question 1: Do workers have a right to safe working conditions?\nEnter YES or NO:");
+        String answer2 = JOptionPane.showInputDialog(this,
+                "Question 2: Should anonymous posts avoid naming private individuals?\nEnter YES or NO:");
+        String answer3 = JOptionPane.showInputDialog(this,
+                "Question 3: Can unpaid overtime be a fair work violation?\nEnter YES or NO:");
+
+        if (answer1 != null && answer2 != null && answer3 != null
+                && answer1.trim().equalsIgnoreCase("YES")
+                && answer2.trim().equalsIgnoreCase("YES")
+                && answer3.trim().equalsIgnoreCase("YES")) {
+            quizPassed = true;
+            btnSubmitSolution.setEnabled(true);
+            JOptionPane.showMessageDialog(this, "Quiz passed. You can now submit a solution.");
+        } else {
+            quizPassed = false;
+            btnSubmitSolution.setEnabled(false);
+            JOptionPane.showMessageDialog(this, "Please answer YES to all three questions to pass the quiz.");
+        }
     }//GEN-LAST:event_btnTakeQuizActionPerformed
 
     private void btnClearSolutionActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnClearSolutionActionPerformed
-        // TODO add your handling code here:
+        txtSolutionTitle.setText("");
+        txtProblemStatement.setText("");
+        txtProposedSolution.setText("");
+        chkSolutionAnon.setSelected(false);
     }//GEN-LAST:event_btnClearSolutionActionPerformed
 
     private void btnSubmitSolutionActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSubmitSolutionActionPerformed
-        // TODO add your handling code here:
+        if (!quizPassed) {
+            JOptionPane.showMessageDialog(this, "Please complete the quiz before submitting a solution.");
+            return;
+        }
+
+        String category = cmbSolutionCategory.getSelectedItem().toString();
+        String title = txtSolutionTitle.getText().trim();
+        String problem = txtProblemStatement.getText().trim();
+        String solution = txtProposedSolution.getText().trim();
+        boolean anonymous = chkSolutionAnon.isSelected();
+
+        if (title.isEmpty() || problem.isEmpty() || solution.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Please fill in Short Title, Problem Statement, and Proposed Solution.");
+            return;
+        }
+
+        SolutionSuggestion suggestion = new SolutionSuggestion(
+                manager.generatePostId(), title, problem, category, anonymous, problem, solution);
+        manager.addPost(suggestion);
+        refreshPostsTable(manager.getAllPosts());
+        btnClearSolutionActionPerformed(null);
+        JOptionPane.showMessageDialog(this, "Solution suggestion saved.");
     }//GEN-LAST:event_btnSubmitSolutionActionPerformed
 
     private void txtSolutionTitleActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtSolutionTitleActionPerformed
@@ -545,12 +641,78 @@ public class FairWorkReportsGUI extends javax.swing.JFrame {
     }//GEN-LAST:event_txtIncidentDateActionPerformed
 
     private void btnAddCommentActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddCommentActionPerformed
-        // TODO add your handling code here:
+        int selectedRow = tblPosts.getSelectedRow();
+        if (selectedRow < 0 || selectedRow >= displayedPosts.size()) {
+            JOptionPane.showMessageDialog(this, "Select a post in the table first.");
+            return;
+        }
+
+        String commentText = txtCommentInput.getText().trim();
+        if (commentText.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Please enter a comment before clicking Add Comment.");
+            return;
+        }
+
+        int postId = displayedPosts.get(selectedRow).getPostId();
+        manager.addCommentToPost(postId, commentText, true);
+        txtCommentInput.setText("");
+        refreshPostsTable(manager.getAllPosts());
     }//GEN-LAST:event_btnAddCommentActionPerformed
 
     private void txtCommentInputActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtCommentInputActionPerformed
         // TODO add your handling code here:
     }//GEN-LAST:event_txtCommentInputActionPerformed
+
+    private void btnClearViolationActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnClearViolationActionPerformed
+        txtIncidentDate.setText("");
+        txtViolationTitle.setText("");
+        txtViolationDesc.setText("");
+        chkViolationAnon.setSelected(false);
+    }//GEN-LAST:event_btnClearViolationActionPerformed
+
+    private void btnSubmitViolationActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSubmitViolationActionPerformed
+        String category = cmbViolationCategory.getSelectedItem().toString();
+        String date = txtIncidentDate.getText().trim();
+        String title = txtViolationTitle.getText().trim();
+        String description = txtViolationDesc.getText().trim();
+        boolean anonymous = chkViolationAnon.isSelected();
+
+        if (date.isEmpty() || title.isEmpty() || description.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Please fill in Date of Incident, Short Title, and Description of Incident.");
+            return;
+        }
+
+        ViolationReport report = new ViolationReport(
+                manager.generatePostId(), title, description, category, anonymous, date);
+        manager.addPost(report);
+        refreshPostsTable(manager.getAllPosts());
+        btnClearViolationActionPerformed(null);
+        JOptionPane.showMessageDialog(this, "Violation report saved.");
+    }//GEN-LAST:event_btnSubmitViolationActionPerformed
+
+    private void btnShowFilterActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnShowFilterActionPerformed
+        String selectedCategory = cmbFilterCategory.getSelectedItem().toString();
+        refreshPostsTable(manager.filterByCategory(selectedCategory));
+    }//GEN-LAST:event_btnShowFilterActionPerformed
+
+    private void tblPostsMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tblPostsMouseClicked
+        int selectedRow = tblPosts.getSelectedRow();
+        if (selectedRow >= 0 && selectedRow < displayedPosts.size()) {
+            CommunityPost selectedPost = displayedPosts.get(selectedRow);
+            txtPostDisplay.setText(selectedPost.getDetails());
+
+            String commentsText = "";
+            if (selectedPost.getComments().isEmpty()) {
+                commentsText = "No comments yet.";
+            } else {
+                for (Comment comment : selectedPost.getComments()) {
+                    commentsText += comment.getCommentDetails() + "\n";
+                }
+            }
+            txtCommentsDisplay1.setText(commentsText);
+        }
+    }//GEN-LAST:event_tblPostsMouseClicked
+
 
     /**
      * @param args the command line arguments
@@ -615,15 +777,17 @@ public class FairWorkReportsGUI extends javax.swing.JFrame {
     private javax.swing.JPanel pnlSelectedPostBox;
     private javax.swing.JPanel pnlSuggestSolutionTab;
     private javax.swing.JPanel pnlSuggestionCard;
-    private javax.swing.JScrollPane scrCommentsDisplay;
+    private javax.swing.JScrollPane scrCommentsDisplay1;
+    private javax.swing.JScrollPane scrPostDisplay;
     private javax.swing.JScrollPane scrPostsTable;
     private javax.swing.JScrollPane scrProblemStatement;
     private javax.swing.JScrollPane scrProposedSolution;
     private javax.swing.JTabbedPane tabReports;
     private javax.swing.JTable tblPosts;
     private javax.swing.JTextField txtCommentInput;
-    private javax.swing.JTextArea txtCommentsDisplay;
+    private javax.swing.JTextArea txtCommentsDisplay1;
     private javax.swing.JTextField txtIncidentDate;
+    private javax.swing.JTextArea txtPostDisplay;
     private javax.swing.JTextArea txtProblemStatement;
     private javax.swing.JTextArea txtProposedSolution;
     private javax.swing.JTextField txtSolutionTitle;

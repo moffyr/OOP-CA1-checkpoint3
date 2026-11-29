@@ -28,13 +28,13 @@ public class CommunityManager {
     }
     
     //adding and displaying posts
-    public void addPosts(CommunityPost post){
+    public void addPost(CommunityPost post){
         if(post != null){
             posts.add(post);
         }   
     }
     //DISPLAY ALL
-    public ArrayList<CommunityPost> gatAllPosts() {
+    public ArrayList<CommunityPost> getAllPosts() {
         return posts;
     }
     
@@ -50,7 +50,7 @@ public class CommunityManager {
     }
     
     //SEARCH POSTS
-    public ArrayList<CommunityPost> searchPost(String keyword){
+    public ArrayList<CommunityPost> searchPosts(String keyword){
         ArrayList<CommunityPost> results = new ArrayList<>();
         String term = keyword.trim().toLowerCase();
         for (CommunityPost p: posts){
@@ -62,7 +62,7 @@ public class CommunityManager {
     }
     
     //DELETE POSTS
-    public boolean deletePostsById(int postId){
+    public boolean deletePostById(int postId){
         for(int i=0; i<posts.size(); i++){
             if(posts.get(i).getPostId() == postId){
                 posts.remove(i);

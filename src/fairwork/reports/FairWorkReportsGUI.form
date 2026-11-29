@@ -240,11 +240,17 @@
                   <Properties>
                     <Property name="text" type="java.lang.String" value="Clear"/>
                   </Properties>
+                  <Events>
+                    <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnClearViolationActionPerformed"/>
+                  </Events>
                 </Component>
                 <Component class="javax.swing.JButton" name="btnSubmitViolation">
                   <Properties>
                     <Property name="text" type="java.lang.String" value="Submit Report"/>
                   </Properties>
+                  <Events>
+                    <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnSubmitViolationActionPerformed"/>
+                  </Events>
                 </Component>
               </SubComponents>
             </Container>
@@ -606,7 +612,7 @@
                           <Component id="lblPostsHeading" min="-2" max="-2" attributes="0"/>
                           <EmptySpace max="-2" attributes="0"/>
                           <Component id="scrPostsTable" min="-2" pref="321" max="-2" attributes="0"/>
-                          <EmptySpace pref="8" max="32767" attributes="0"/>
+                          <EmptySpace max="32767" attributes="0"/>
                       </Group>
                   </Group>
                 </DimensionLayout>
@@ -665,6 +671,9 @@
                           <TableHeader reorderingAllowed="true" resizingAllowed="true"/>
                         </Property>
                       </Properties>
+                      <Events>
+                        <EventHandler event="mouseClicked" listener="java.awt.event.MouseListener" parameters="java.awt.event.MouseEvent" handler="tblPostsMouseClicked"/>
+                      </Events>
                     </Component>
                   </SubComponents>
                 </Container>
@@ -686,8 +695,12 @@
                               <Group type="103" groupAlignment="0" max="-2" attributes="0">
                                   <Component id="lblSelectedPost" min="-2" pref="87" max="-2" attributes="0"/>
                                   <Component id="lblCommentHeading" min="-2" pref="62" max="-2" attributes="0"/>
-                                  <Component id="scrCommentsDisplay" alignment="0" pref="266" max="32767" attributes="0"/>
-                                  <Component id="pnlSelectedPostBox" max="32767" attributes="0"/>
+                                  <Group type="102" attributes="0">
+                                      <Component id="scrPostDisplay" min="-2" pref="266" max="-2" attributes="0"/>
+                                      <EmptySpace max="-2" attributes="0"/>
+                                      <Component id="pnlSelectedPostBox" max="32767" attributes="0"/>
+                                  </Group>
+                                  <Component id="scrCommentsDisplay1" alignment="0" max="32767" attributes="0"/>
                               </Group>
                               <Group type="102" alignment="0" attributes="0">
                                   <Component id="txtCommentInput" min="-2" pref="145" max="-2" attributes="0"/>
@@ -695,7 +708,7 @@
                                   <Component id="btnAddComment" min="-2" max="-2" attributes="0"/>
                               </Group>
                           </Group>
-                          <EmptySpace pref="15" max="32767" attributes="0"/>
+                          <EmptySpace pref="9" max="32767" attributes="0"/>
                       </Group>
                   </Group>
                 </DimensionLayout>
@@ -705,11 +718,14 @@
                           <EmptySpace min="-2" pref="16" max="-2" attributes="0"/>
                           <Component id="lblSelectedPost" min="-2" max="-2" attributes="0"/>
                           <EmptySpace max="-2" attributes="0"/>
-                          <Component id="pnlSelectedPostBox" max="32767" attributes="0"/>
+                          <Group type="103" groupAlignment="0" attributes="0">
+                              <Component id="pnlSelectedPostBox" max="32767" attributes="0"/>
+                              <Component id="scrPostDisplay" max="32767" attributes="0"/>
+                          </Group>
                           <EmptySpace max="-2" attributes="0"/>
                           <Component id="lblCommentHeading" min="-2" max="-2" attributes="0"/>
-                          <EmptySpace max="-2" attributes="0"/>
-                          <Component id="scrCommentsDisplay" min="-2" max="-2" attributes="0"/>
+                          <EmptySpace min="-2" max="-2" attributes="0"/>
+                          <Component id="scrCommentsDisplay1" min="-2" max="-2" attributes="0"/>
                           <EmptySpace max="-2" attributes="0"/>
                           <Group type="103" groupAlignment="3" attributes="0">
                               <Component id="txtCommentInput" alignment="3" min="-2" max="-2" attributes="0"/>
@@ -737,14 +753,14 @@
                     <Property name="text" type="java.lang.String" value="Comment"/>
                   </Properties>
                 </Component>
-                <Container class="javax.swing.JScrollPane" name="scrCommentsDisplay">
+                <Container class="javax.swing.JScrollPane" name="scrPostDisplay">
                   <AuxValues>
                     <AuxValue name="autoScrollPane" type="java.lang.Boolean" value="true"/>
                   </AuxValues>
 
                   <Layout class="org.netbeans.modules.form.compat2.layouts.support.JScrollPaneSupportLayout"/>
                   <SubComponents>
-                    <Component class="javax.swing.JTextArea" name="txtCommentsDisplay">
+                    <Component class="javax.swing.JTextArea" name="txtPostDisplay">
                       <Properties>
                         <Property name="columns" type="int" value="20"/>
                         <Property name="rows" type="int" value="5"/>
@@ -780,6 +796,21 @@
                     </DimensionLayout>
                   </Layout>
                 </Container>
+                <Container class="javax.swing.JScrollPane" name="scrCommentsDisplay1">
+                  <AuxValues>
+                    <AuxValue name="autoScrollPane" type="java.lang.Boolean" value="true"/>
+                  </AuxValues>
+
+                  <Layout class="org.netbeans.modules.form.compat2.layouts.support.JScrollPaneSupportLayout"/>
+                  <SubComponents>
+                    <Component class="javax.swing.JTextArea" name="txtCommentsDisplay1">
+                      <Properties>
+                        <Property name="columns" type="int" value="20"/>
+                        <Property name="rows" type="int" value="5"/>
+                      </Properties>
+                    </Component>
+                  </SubComponents>
+                </Container>
               </SubComponents>
             </Container>
             <Component class="javax.swing.JLabel" name="lblShowCategory">
@@ -806,6 +837,9 @@
               <Properties>
                 <Property name="text" type="java.lang.String" value="Show"/>
               </Properties>
+              <Events>
+                <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnShowFilterActionPerformed"/>
+              </Events>
             </Component>
           </SubComponents>
         </Container>
